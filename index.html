@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome Azhaan</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #050208;
+      --purple: #a855f7;
+      --neon: #c084fc;
+      --deep-purple: #581c87;
+      --glass: rgba(14, 7, 24, 0.78);
+      --border: rgba(192, 132, 252, 0.28);
+    }
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(168, 85, 247, 0.32) 0%, rgba(88, 28, 135, 0.14) 38%, rgba(5, 2, 8, 1) 75%),
+        #050208;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 56px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(168, 85, 247, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Entry Blur Overlay (guns.lol style) */
+    .entry-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 2, 8, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .entry-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .entry-title {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(192, 132, 252, 0.9), 0 0 42px rgba(168, 85, 247, 0.95);
+      margin-bottom: 14px;
+      animation: floatGlow 2.8s ease-in-out infinite alternate;
+    }
+    .entry-title span { color: #c084fc; }
+    .entry-sub {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #e9d5ff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      background: rgba(168, 85, 247, 0.18);
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.5);
+      animation: pulseTap 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseTap {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    /* Ambient Floating Particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      bottom: -10%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #c084fc;
+      box-shadow: 0 0 10px #a855f7, 0 0 18px #c084fc;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(-115vh) translateX(18px) scale(1.2); opacity: 0; }
+    }
+
+    /* Click Burst */
+    .burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      font-size: 15px;
+      color: #d8b4fe;
+      text-shadow: 0 0 10px #a855f7;
+      animation: popOut 0.75s ease-out forwards;
+    }
+    @keyframes popOut {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+    }
+
+    .main-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+    body.locked .main-wrap {
+      transform: scale(0.96);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Profile / Header (guns.lol inspired) */
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 480px;
+    }
+    .avatar-ring {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #e879f9, #9333ea, #3b0764);
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.75);
+      animation: floatGlow 3s ease-in-out infinite alternate;
+    }
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #0b0514;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #e9d5ff;
+      text-shadow: 0 0 12px #c084fc;
+      letter-spacing: 1px;
+    }
+    .greeting {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(216, 180, 254, 0.8), 0 0 32px rgba(168, 85, 247, 0.95);
+    }
+    .greeting span { color: #c084fc; }
+    .bio-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c084fc;
+      box-shadow: 0 0 10px #c084fc;
+    }
+    @keyframes floatGlow {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-4px); }
+    }
+
+    /* Controls */
+    .controls-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 480px;
+    }
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      color: #f3e8ff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover {
+      border-color: #c084fc;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+    }
+    .pill-btn.active {
+      background: linear-gradient(135deg, #9333ea, #6b21a8);
+      border-color: #e9d5ff;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.7);
+    }
+
+    /* Card Grid */
+    .stack {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 36px rgba(88, 28, 135, 0.28), inset 0 0 24px rgba(168, 85, 247, 0.06);
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .card:hover {
+      border-color: rgba(216, 180, 254, 0.55);
+    }
+    .card.hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #c084fc, #e879f9, #9333ea, transparent);
+    }
+    .center { text-align: center; }
+
+    /* Live Clock & Date */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #f3e8ff;
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.55), rgba(88, 28, 135, 0.75));
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .date {
+      font-size: 15px;
+      color: #d8b4fe;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .time {
+      font-size: 38px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(216, 180, 254, 0.75), 0 0 28px rgba(168, 85, 247, 0.9);
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.35), transparent);
+      margin: 14px 0;
+    }
+
+    /* Next Class Countdown */
+    .next-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #c084fc;
+      margin-bottom: 4px;
+    }
+    .next-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .next-sub {
+      font-size: 12px;
+      color: #d8b4fe;
+      margin-bottom: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .box {
+      background: linear-gradient(180deg, rgba(147, 51, 234, 0.22) 0%, rgba(59, 7, 100, 0.42) 100%);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      border-radius: 14px;
+      padding: 12px 6px;
+    }
+    .num {
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow: 0 0 10px rgba(192, 132, 252, 0.6);
+    }
+    .lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: #d8b4fe;
+      text-transform: uppercase;
+      margin-top: 3px;
+      letter-spacing: 1px;
+    }
+    .progress-wrap { margin-top: 16px; text-align: left; }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #d8b4fe;
+      margin-bottom: 6px;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(192, 132, 252, 0.2);
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7e22ce, #c084fc, #e879f9);
+      box-shadow: 0 0 12px #c084fc;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* Section Headers */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .sec-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #f3e8ff;
+    }
+    .sec-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #c084fc;
+    }
+
+    /* Timetable List */
+    .sched-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .sched-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(192, 132, 252, 0.16);
+      padding: 11px 13px;
+      border-radius: 14px;
+      transition: all 0.2s ease;
+    }
+    .sched-item.active-now {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.32), rgba(88, 28, 135, 0.45));
+      border-color: #c084fc;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.35);
+    }
+    .sched-item.up-next {
+      border-color: rgba(232, 121, 249, 0.5);
+      background: rgba(168, 85, 247, 0.12);
+    }
+    .sched-item.done {
+      opacity: 0.48;
+    }
+    .sched-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .sched-time {
+      font-size: 12px;
+      color: #d8b4fe;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sched-pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.15);
+    }
+    .sched-item.active-now .sched-pill {
+      background: #a855f7;
+      color: #050208;
+      border-color: #f3e8ff;
+    }
+
+    /* Weather Card */
+    .weather-box {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f3e8ff;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      padding: 14px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .weather-temp {
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(192, 132, 252, 0.8);
+      white-space: nowrap;
+    }
+    .weather-sub {
+      font-size: 12px;
+      color: #d8b4fe;
+      margin-top: 2px;
+    }
+
+    /* Quick Links / Status Box */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(192, 132, 252, 0.18);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .mini-k {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c084fc;
+    }
+    .mini-v {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 3px;
+    }
+
+    /* Desktop Layout */
+    @media (min-width: 768px) {
+      body {
+        padding: 36px 28px 64px;
+      }
+      .header,
+      .controls-bar {
+        max-width: 840px;
+      }
+      .greeting {
+        font-size: 44px;
+      }
+      .stack {
+        max-width: 840px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .card.hero {
+        grid-column: 1 / -1;
+      }
+      .time {
+        font-size: 46px;
+      }
+    }
+  </style>
+</head>
+<body class="locked">
+  <audio id="bg-song" src="song.mp3" loop preload="auto"></audio>
+
+  <div class="entry-overlay" id="entry-overlay" onclick="enterSite(event)">
+    <div class="entry-title">Welcome <span>Azhaan</span></div>
+    <div class="entry-sub">[ click anywhere to enter ]</div>
+  </div>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="main-wrap">
+    <div class="header">
+      <div class="avatar-ring">
+        <div class="avatar-inner">AZ</div>
+      </div>
+      <div class="greeting">Welcome <span>Azhaan</span></div>
+      <div class="bio-tag"><span class="status-dot"></span> Vaughan, ON · Command Hub</div>
+    </div>
+
+    <div class="controls-bar">
+      <button class="pill-btn active" id="song-btn" onclick="toggleBgSong()">Audio: ON</button>
+      <button class="pill-btn active" id="glow-btn" onclick="toggleParticles()">Particles: High</button>
+      <button class="pill-btn" onclick="spawnBurst(window.innerWidth/2, 160)">Neon Pulse</button>
+    </div>
+
+    <div class="stack">
+      <!-- Hero Clock + Next Class Countdown -->
+      <div class="card hero center">
+        <div class="badge">Live Clock · Eastern Time</div>
+        <div class="date" id="date">Loading...</div>
+        <div class="time" id="time">--:--:--</div>
+
+        <div class="divider"></div>
+
+        <div class="next-label" id="next-label">Next Class Countdown</div>
+        <div class="next-title" id="next-title">Calculating...</div>
+        <div class="next-sub" id="next-sub">--</div>
+
+        <div class="grid-3">
+          <div class="box"><div class="num" id="cd-hours">00</div><div class="lbl">Hours</div></div>
+          <div class="box"><div class="num" id="cd-mins">00</div><div class="lbl">Minutes</div></div>
+          <div class="box"><div class="num" id="cd-secs">00</div><div class="lbl">Seconds</div></div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span id="prog-label">School Day Progress (8:00 AM – 2:40 PM)</span>
+            <span id="pct-label">0%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Daily Timetable -->
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title">Daily Timetable</div>
+          <span class="sec-tag" id="day-status">Weekday Schedule</span>
+        </div>
+        <ul class="sched-list" id="sched-list">
+          <li class="sched-item" data-idx="0">
+            <div>
+              <div class="sched-name">English</div>
+              <div class="sched-time">8:00 AM – 9:20 AM</div>
+            </div>
+            <span class="sched-pill" id="pill-0">--</span>
+          </li>
+          <li class="sched-item" data-idx="1">
+            <div>
+              <div class="sched-name">Construction</div>
+              <div class="sched-time">9:25 AM – 10:40 AM</div>
+            </div>
+            <span class="sched-pill" id="pill-1">--</span>
+          </li>
+          <li class="sched-item" data-idx="2">
+            <div>
+              <div class="sched-name">Lunch</div>
+              <div class="sched-time">10:40 AM – 1:20 PM</div>
+            </div>
+            <span class="sched-pill" id="pill-2">--</span>
+          </li>
+          <li class="sched-item" data-idx="3">
+            <div>
+              <div class="sched-name">Math</div>
+              <div class="sched-time">1:20 PM – 2:40 PM</div>
+            </div>
+            <span class="sched-pill" id="pill-3">--</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Live Vaughan Weather + Day Stats -->
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title">Vaughan Weather</div>
+          <span class="sec-tag" id="weather-status">Vaughan, ON</span>
+        </div>
+        <div class="weather-box">
+          <div>
+            <div id="weather-desc" style="font-weight:700;">Loading live weather...</div>
+            <div class="weather-sub" id="weather-extra">Checking conditions in Celsius</div>
+          </div>
+          <div class="weather-temp" id="weather-temp">--°C</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="mini-grid">
+          <div class="mini-stat">
+            <div class="mini-k">School Ends</div>
+            <div class="mini-v">2:40 PM</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-k">Time Left Today</div>
+            <div class="mini-v" id="school-left">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bgSong = document.getElementById("bg-song");
+    const songBtn = document.getElementById("song-btn");
+
+    function enterSite(e) {
+      const overlay = document.getElementById("entry-overlay");
+      overlay.classList.add("hidden");
+      document.body.classList.remove("locked");
+      spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+      bgSong.play().then(() => {
+        songBtn.textContent = "Audio: ON";
+        songBtn.classList.add("active");
+      }).catch(() => {
+        songBtn.textContent = "Audio: Off";
+        songBtn.classList.remove("active");
+      });
+    }
+
+    function toggleBgSong() {
+      if (bgSong.paused) {
+        bgSong.play().then(() => {
+          songBtn.textContent = "Audio: ON";
+          songBtn.classList.add("active");
+        }).catch(() => {
+          songBtn.textContent = "Audio: No File";
+        });
+      } else {
+        bgSong.pause();
+        songBtn.textContent = "Audio: Muted";
+        songBtn.classList.remove("active");
+      }
+    }
+
+    // Floating Neon Particles
+    const particleBox = document.getElementById("particles");
+    let highParticles = true;
+
+    function buildParticles(count) {
+      particleBox.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = Math.random() * 100 + "vw";
+        const size = (Math.random() * 3.5 + 2).toFixed(1) + "px";
+        p.style.width = size;
+        p.style.height = size;
+        p.style.animationDuration = (Math.random() * 7 + 5) + "s";
+        p.style.animationDelay = (Math.random() * -12) + "s";
+        particleBox.appendChild(p);
+      }
+    }
+    buildParticles(42);
+
+    function toggleParticles() {
+      highParticles = !highParticles;
+      const btn = document.getElementById("glow-btn");
+      btn.textContent = highParticles ? "Particles: High" : "Particles: Low";
+      btn.classList.toggle("active", highParticles);
+      buildParticles(highParticles ? 42 : 14);
+    }
+
+    // Click Burst
+    const glyphs = ["✦", "✧", "•", "⋆"];
+    function spawnBurst(x, y) {
+      for (let i = 0; i < 12; i++) {
+        const el = document.createElement("div");
+        el.className = "burst";
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        const angle = (Math.PI * 2 * i) / 12;
+        const dist = 42 + Math.random() * 50;
+        el.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        el.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 750);
+      }
+    }
+    document.addEventListener("click", (e) => {
+      if (document.body.classList.contains("locked")) return;
+      if (e.target.tagName !== "BUTTON") {
+        spawnBurst(e.clientX, e.clientY);
+      }
+    });
+
+    // Live Weather for Vaughan, ON
+    function describeWeatherCode(code) {
+      if (code === 0) return "Clear sky";
+      if (code === 1) return "Mainly clear";
+      if (code === 2) return "Partly cloudy";
+      if (code === 3) return "Overcast";
+      if (code === 45 || code === 48) return "Foggy";
+      if ([51, 53, 55, 56, 57].includes(code)) return "Drizzle";
+      if ([61, 63, 65, 66, 67].includes(code)) return "Rain";
+      if ([71, 73, 75, 77].includes(code)) return "Snow";
+      if ([80, 81, 82].includes(code)) return "Rain showers";
+      if ([85, 86].includes(code)) return "Snow showers";
+      if ([95, 96, 99].includes(code)) return "Thunderstorm";
+      return "Live conditions";
+    }
+
+    async function updateVaughanWeather() {
+      const tempEl = document.getElementById("weather-temp");
+      const descEl = document.getElementById("weather-desc");
+      const extraEl = document.getElementById("weather-extra");
+      const statusEl = document.getElementById("weather-status");
+      try {
+        const res = await fetch(
+          "https://api.open-meteo.com/v1/forecast?latitude=43.8361&longitude=-79.4983&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&timezone=America%2FToronto"
+        );
+        if (!res.ok) throw new Error("Weather fetch failed");
+        const data = await res.json();
+        const c = data.current;
+        if (c && typeof c.temperature_2m === "number") {
+          tempEl.textContent = Math.round(c.temperature_2m) + "°C";
+          descEl.textContent = describeWeatherCode(c.weather_code);
+          const feels = typeof c.apparent_temperature === "number" ? "Feels like " + Math.round(c.apparent_temperature) + "°C" : "";
+          const hum = typeof c.relative_humidity_2m === "number" ? " · " + Math.round(c.relative_humidity_2m) + "% humidity" : "";
+          extraEl.textContent = (feels + hum) || "Vaughan, Ontario";
+          statusEl.textContent = "Vaughan, ON · Live";
+        }
+      } catch (e) {
+        descEl.textContent = "Unable to load weather";
+        extraEl.textContent = "Check internet connection";
+      }
+    }
+    updateVaughanWeather();
+    setInterval(updateVaughanWeather, 10 * 60 * 1000);
+
+    // Timetable Logic (America/Toronto)
+    const schedule = [
+      { name: "English", start: 8 * 60, end: 9 * 60 + 20, label: "8:00 AM – 9:20 AM" },
+      { name: "Construction", start: 9 * 60 + 25, end: 10 * 60 + 40, label: "9:25 AM – 10:40 AM" },
+      { name: "Lunch", start: 10 * 60 + 40, end: 13 * 60 + 20, label: "10:40 AM – 1:20 PM" },
+      { name: "Math", start: 13 * 60 + 20, end: 14 * 60 + 40, label: "1:20 PM – 2:40 PM" }
+    ];
+
+    function getTorontoParts(now) {
+      const f = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Toronto",
+        weekday: "short",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: false
+      });
+      const p = {};
+      for (const x of f.formatToParts(now)) if (x.type !== "literal") p[x.type] = x.value;
+      return p;
+    }
+
+    function fmtCountdown(totalSecs) {
+      const s = Math.max(0, Math.floor(totalSecs));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(sec).padStart(2, "0");
+    }
+
+    function updateDashboard() {
+      const now = new Date();
+      document.getElementById("date").textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Toronto", weekday: "long", year: "numeric", month: "long", day: "numeric"
+      }).format(now);
+
+      document.getElementById("time").textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Toronto", hour: "numeric", minute: "2-digit", second: "2-digit",
+        hour12: true, timeZoneName: "short"
+      }).format(now);
+
+      const tor = getTorontoParts(now);
+      const h = parseInt(tor.hour, 10) % 24;
+      const m = parseInt(tor.minute, 10);
+      const s = parseInt(tor.second, 10);
+      const nowSecs = h * 3600 + m * 60 + s;
+      const isWeekend = tor.weekday === "Sat" || tor.weekday === "Sun";
+
+      const items = document.querySelectorAll(".sched-item");
+      items.forEach(el => el.classList.remove("active-now", "up-next", "done"));
+
+      const schoolStart = 8 * 3600;
+      const schoolEnd = 14 * 3600 + 40 * 60;
+
+      // School Day Progress
+      let pct = 0;
+      if (!isWeekend && nowSecs >= schoolStart && nowSecs <= schoolEnd) {
+        pct = ((nowSecs - schoolStart) / (schoolEnd - schoolStart)) * 100;
+      } else if (!isWeekend && nowSecs > schoolEnd) {
+        pct = 100;
+      }
+      document.getElementById("pct-label").textContent = pct.toFixed(1) + "%";
+      document.getElementById("bar-fill").style.width = pct + "%";
+
+      // Time Left Today
+      const leftEl = document.getElementById("school-left");
+      if (isWeekend) {
+        leftEl.textContent = "Weekend";
+      } else if (nowSecs < schoolStart) {
+        leftEl.textContent = "Starts 8:00 AM";
+      } else if (nowSecs < schoolEnd) {
+        const remMins = Math.ceil((schoolEnd - nowSecs) / 60);
+        const rh = Math.floor(remMins / 60);
+        const rm = remMins % 60;
+        leftEl.textContent = rh > 0 ? `${rh}h ${rm}m` : `${rm}m`;
+      } else {
+        leftEl.textContent = "Done for today";
+      }
+
+      const nextLabel = document.getElementById("next-label");
+      const nextTitle = document.getElementById("next-title");
+      const nextSub = document.getElementById("next-sub");
+      const dayStatus = document.getElementById("day-status");
+
+      if (isWeekend) {
+        dayStatus.textContent = "Weekend · Next: Monday";
+        const daysToMon = tor.weekday === "Sat" ? 2 : 1;
+        const secsUntilMon = (daysToMon * 86400 - nowSecs) + schoolStart;
+        nextLabel.textContent = "Next Class Countdown";
+        nextTitle.textContent = "English (Monday)";
+        nextSub.textContent = "Starts Monday at 8:00 AM";
+        fmtCountdown(secsUntilMon);
+        schedule.forEach((_, i) => {
+          document.getElementById("pill-" + i).textContent = "Mon";
+        });
+        return;
+      }
+
+      dayStatus.textContent = "Active Weekday";
+
+      // Update each block status
+      let currentIdx = -1;
+      let nextIdx = -1;
+
+      schedule.forEach((blk, i) => {
+        const startS = blk.start * 60;
+        const endS = blk.end * 60;
+        const pill = document.getElementById("pill-" + i);
+        if (nowSecs >= startS && nowSecs < endS) {
+          currentIdx = i;
+          items[i].classList.add("active-now");
+          pill.textContent = "Now";
+        } else if (nowSecs >= endS) {
+          items[i].classList.add("done");
+          pill.textContent = "Done";
+        } else {
+          if (nextIdx === -1) nextIdx = i;
+          pill.textContent = "Upcoming";
+        }
+      });
+
+      if (nextIdx !== -1) {
+        items[nextIdx].classList.add("up-next");
+        document.getElementById("pill-" + nextIdx).textContent = "Next";
+      }
+
+      if (nowSecs < schoolStart) {
+        nextLabel.textContent = "Next Class Countdown";
+        nextTitle.textContent = "English";
+        nextSub.textContent = "First period starts at 8:00 AM";
+        fmtCountdown(schoolStart - nowSecs);
+      } else if (nextIdx !== -1) {
+        const nxt = schedule[nextIdx];
+        nextLabel.textContent = nxt.name === "Lunch" ? "Lunch Break Countdown" : "Next Class Countdown";
+        nextTitle.textContent = nxt.name;
+        const curNote = currentIdx !== -1 ? `Currently in ${schedule[currentIdx].name} · ` : "Passing period · ";
+        nextSub.textContent = `${curNote}Starts at ${nxt.label.split("–")[0].trim()}`;
+        fmtCountdown(nxt.start * 60 - nowSecs);
+      } else if (currentIdx !== -1) {
+        const cur = schedule[currentIdx];
+        nextLabel.textContent = "Final Period Ending In";
+        nextTitle.textContent = cur.name + " Ends";
+        nextSub.textContent = "School finishes at 2:40 PM";
+        fmtCountdown(cur.end * 60 - nowSecs);
+      } else {
+        // After 2:40 PM on a weekday -> countdown to next school morning
+        const isFri = tor.weekday === "Fri";
+        const daysAhead = isFri ? 3 : 1;
+        const nextDayName = isFri ? "Monday" : "Tomorrow";
+        nextLabel.textContent = "Next Class Countdown";
+        nextTitle.textContent = `English (${nextDayName})`;
+        nextSub.textContent = `Classes done for today · Next at 8:00 AM`;
+        fmtCountdown((daysAhead * 86400 - nowSecs) + schoolStart);
+      }
+    }
+
+    updateDashboard();
+    setInterval(updateDashboard, 1000);
+  </script>
+</body>
+</html>
